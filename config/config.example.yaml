@@ -1,0 +1,114 @@
+# trading-briefing 配置文件示例
+# 复制这份到 ~/.config/trading-briefing/config.yaml 后按自己情况修改
+# 或放到 workspace/.trading-briefing/config.yaml（优先级更高）
+
+# ============================================================
+# 1. 持仓数据源（broker 插件）
+# ============================================================
+broker:
+  # 可选：futu / manual
+  # futu：需本地装 futu-api + 运行 OpenD 客户端
+  # manual：直接在下方 holdings 列表里填，不依赖券商
+  type: futu
+  
+  # 仅 futu 模式需要
+  host: 127.0.0.1
+  port: 11111
+  
+  # 仅 manual 模式需要
+  holdings:
+    - {code: HK.00700, name: 腾讯控股, cost: 500.0, qty: 100, currency: HKD}
+    - {code: SH.600519, name: 贵州茅台, cost: 1500.0, qty: 10, currency: CNY}
+
+# ============================================================
+# 2. 扩展行情（非持仓但想盯的指数/标的）
+# ============================================================
+quotes_extra:
+  - US.SPY
+  - US.QQQ
+  - US.NVDA
+  - US.IWM
+
+# ============================================================
+# 3. 市值剪枝规则（A 股）
+# ============================================================
+filters:
+  market_cap:
+    huge_threshold_yi: 5000     # > 该值排除（除非龙头）
+    sweet_low: 100               # 甜蜜区下限
+    sweet_high: 2000             # 甜蜜区上限
+    small_threshold_yi: 50       # < 该值排除（除非龙头）
+  
+  industry_blacklist:
+    enabled: true
+    lookback_years: 3            # 历史回看年限
+    benchmark_code: "000300"     # 基准（沪深300）
+    blacklist_chg_threshold: -30   # 3年跌幅超过该值 → 硬排除
+    warnlist_vs_bench: -15       # 跑输基准超过该值 → 降级
+    whitelist_vs_bench: 30       # 跑赢基准超过该值 → 加分
+    # 手动覆盖（可选：强制排除某行业，即使数据不显示）
+    manual_blacklist: []         # 例：["房地产", "煤炭"]
+    manual_whitelist: []
+  
+  technical:
+    # 右侧第一推动识别阈值
+    right_early:
+      ma_cross_days_max: 7
+      volume_ratio_min: 1.3
+      from_60d_low_min: 5
+      from_60d_low_max: 20
+      chg_20d_max: 25
+      rsi_max: 65
+    # 左侧右半部识别阈值
+    left_late:
+      from_60d_high_max: -20
+      first_breakout_vol_multiplier: 2.0
+    # 硬排除
+    exclusion:
+      chg_20d_overheated: 30     # 20日累涨超过该值 → hot
+      rsi_overbought: 70
+      ma20_deviation_max: 15
+
+# ============================================================
+# 4. 数据源凭证
+# ============================================================
+credentials:
+  ima:
+    enabled: true
+    # Client ID 和 API Key 放 ~/.config/ima/
+    client_id_file: ~/.config/ima/client_id
+    api_key_file: ~/.config/ima/api_key
+    target_kb_name: "定期持仓分析"    # IMA 知识库名称（需在 IMA 客户端建好）
+  
+  youtube:
+    enabled: true
+    # OAuth client_secret.json 放 ~/.workbuddy/secrets/youtube_client_secret.json
+    client_secret: ~/.workbuddy/secrets/youtube_client_secret.json
+    token_file: ~/.workbuddy/secrets/youtube_token.json
+    # 博主频道重要性排序（用于 top_picks 的视频证据匹配）
+    key_channels_hint:
+      - 小Lin说
+      - 硅谷101
+      - 大佬透镜
+      - 宏观洞察
+      - Zhang Xiaojun
+      - Dwarkesh
+
+# ============================================================
+# 5. 输出配置
+# ============================================================
+output:
+  report_dir: "./reports"
+  # 默认名称前缀（可通过 --mode 参数覆盖）
+  file_prefix_asia: "asia_close"
+  file_prefix_us: "us_morning"
+  # 报告最多保留的候选数
+  top_picks_limit: 5
+
+# ============================================================
+# 6. 赛道识别关键词（可自定义）
+# ============================================================
+sectors:
+  custom_keywords:
+    # 如果默认赛道词典不够，在这里加
+    # "氢能": ["氢能", "燃料电池", "绿氢"]

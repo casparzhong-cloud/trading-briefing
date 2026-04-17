@@ -1,0 +1,27 @@
+# 配置和凭证
+config/config.yaml
+config/*.local.yaml
+*.cookies.json
+cookies.json
+secrets/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+venv/
+
+# 运行时
+reports/
+*.log
+/tmp/
+/.cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
